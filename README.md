@@ -3,7 +3,7 @@ NOAA's Hazard Mapping System ([HMS](https://www.ospo.noaa.gov/Products/land/hms.
 
 The [HMS Smoke Explorer](https://globalfires.earthengine.app/view/hms-smoke) allows end-users to visualize NOAA's Hazard Mapping System (HMS) smoke and fire products, MODIS aerosol optical depth, and GOES-East/West RGB imagery. Since 2005, NOAA analysts have been inspecting satellite imagery (e.g. GOES, MODIS, VIIRS) and manually outlining the extent of smoke across North America, classified into three density categories: light, medium, and heavy, to produce the HMS smoke product. A corresponding HMS fire product includes active fire detections from multiple satellites/sensors (e.g., MODIS, VIIRS, GOES, AVHRR) with quality control by the analysts.
 
-The latest date available in the HMS Smoke Explorer on Google Earth Engine (GEE) is August 5, 2026.
+The latest date available in the HMS Smoke Explorer on Google Earth Engine (GEE) is August 30, 2026.
 
 ![banner image](https://github.com/tianjialiu/HMS-Smoke/blob/main/docs/imgs/HMSSmokeExplorer.png)
 
@@ -67,7 +67,7 @@ Duration | End time minus start time, with a 15-min buffer | hours
 Density | Density of smoke polygon | 'Light', 'Medium', 'Heavy', or 'Unspecified'
 Satellite | Satellite used as a reference for the polygon | e.g., 'GOES-EAST', 'GOES-WEST'
 Area | Area of polygon | km<sup>2</sup>
-QAFlag | QA flag | 0-5 (valid: 0 = good, 1 = coordinates adjusted, 2 = unclosed rings; invalid and not included in SHP: 3 = linestring, 4 = point / empty, 5 = crossed edges)
+QAFlag | QA flag | 0-5 (valid: 0 = good, 1 = coordinates adjusted, 2 = unclosed rings, 3 = linestring, 4 = point / empty, 5 = crossed edges)
 IsMulti | Is the polygon a multipolygon? | 'Y' or 'N'
 fillFlag* | Flag on gap-filling smoke density | 0 = no gapfill, 1 = gapfill (model with AOD), 2 = gapfill (model without AOD)
 fillConf* | Confidence on gap-filled density based on predicted model outcomes from bootstrapping (polygons that did not need gap-filling are automatically labeled with a value of 1) | 0-1
@@ -114,7 +114,7 @@ Number of HMS polygons in each year, and how many are invalid after processing i
 2023 | 20303 | 20302 | 1 | 0 |
 2024 | 12544 | 12542 | 2 | 0 |
 2025 | 24175 | 24173 | 2 | 0 |
-2026 | 30001 | 30001 | 0 | 0 |
+2026 | 34697 | 34689 | 8 | 0 |
 
 Missing Dates
 ```
@@ -173,7 +173,7 @@ Number of HMS active fires from various satellites and missing days since April 
 2023 | 365 | 8196303 | 0 | 5036609 | 3159694 | 0 | 0 | 0 |
 2024 | 366 | 8434632 | 0 | 4773062 | 3661570 | 0 | 0 | 0 |
 2025 | 365 | 8040406 | 0 | 5076245 | 2938782 | 0 | 0 | 0 |
-2026 | 217 | 8607353 | 0 | 2393323 | 6214030 | 0 | 0 | 0 |
+2026 | 242 | 10420286 | 0 | 2780825 | 7639461 | 0 | 0 | 0 |
 
 Missing Dates or Corrupt Files
 ```
@@ -210,6 +210,7 @@ HMS/
 We used random forest classification to assign densities (light, medium, or heavy) to polygons with unspecified densities from 2005-2010. This procedure is described in [Liu et al. (2024, IJWF)](https://doi.org/10.31223/X51963). Note that the code has been updated to use `sf` instead of `rgdal`, and additional processing has been done to fix more bad geometries; more years are now used to train the models. The code workflow uses GEE to generate some input data for the random forest model (`HMS_Stack.js`,`HMS_AOD.js`). The rest of the workflow is in R with `gapfill/RFmodel_prepare.R` to output a CSV table of data for all HMS polygons from 2005-2025, `gapfill/RFmodel_withAOD.R` and `gapfill/RFmodel_withoutAOD.R` to run the random forest classification models, `gapfill/RFmodel_export.R` to output another CSV table now with the gap-filled densities, and finally `gapfill/HMS_gapfill_shp.R` to write new HMS files from 2005-2010 with the gap-filled densities and associated flags. The gap-filling method is computationally intensive and takes around 1 week to complete in GEE and R, largely due to computing AOD for each polygon in GEE.
 
 ### Updates
+* August 2026: change default base map on EE app (remove water body labels)
 * July 2026: fix `StSec` and `EndSec` attributes in HMS smoke polygons to use UTC date in original files instead of the date from the filename of daily HMS smoke product files; some start/end datetimes are the following date of the HMS filename due to local time/UTC differences; this fix results in `StSec` and `EndSec` using the UTC datetime, and other time attributes using the HMS filename consistent with the local date
 * April 2026: added outlines of HMS polygons as a map layer and added map view settings to the HMS Smoke Explorer
 * March 2026: fixed additional HMS smoke polygons with crossed edges, added `ancill/HMS_Fire_fill.R` for backfilling dates with corrupt daily files, added download option for HMS annual bundles in R scripts

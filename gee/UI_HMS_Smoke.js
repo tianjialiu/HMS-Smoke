@@ -9,7 +9,7 @@ var maiac = ee.ImageCollection("MODIS/006/MCD19A2_GRANULES"),
 // *****************************************************************
 /*
 // @author Tianjia Liu (embrslab@gmail.com)
-// Last updated: April 18, 2026
+// Last updated: August 31, 2026
 
 // Purpose: visualize HMS smoke with MODIS active fires
 // and aerosol optical depth
@@ -28,7 +28,7 @@ var projFolder = 'projects/GlobalFires/';
 var sYear = 2005;
 var eYear = 2025;
 var nrtYear = eYear + 1;
-var nrtEnd = '2026-04-17';
+var nrtEnd = '2026-08-30';
 
 var region = ee.Geometry.Rectangle([-180,0,0,90],null,false);
 maiac = maiac.filterBounds(region);
@@ -842,7 +842,7 @@ var getLegend = function(map) {
       footDivider,
       ui.Label('️Legend',{fontWeight:'bold',fontSize:'20px',margin:'8px 3px 8px 8px'}),
       getLayerCheckSimple(map,symbol.smoke + ' Smoke Density', true, 3, 0.6, '2px'),
-      getLayerCheck(map,symbol.smoke_outline + ' Smoke Outlines', false, 4, 0.3,
+      getLayerCheck(map,symbol.smoke_outline + ' Smoke Outlines', true, 4, 0.3,
         'Extent and density of smoke plumes observed from satellite images (e.g., GOES, VIIRS, MODIS) by NOAA\'s HMS analysts, spatially aggregated by highest smoke density category',
         '2px'),
       getLegendDiscrete(smokeLabels,colPal_smoke),
@@ -916,12 +916,20 @@ var map0 = ui.Map();
 map0.style().set({cursor:'crosshair'});
 map0.setCenter(-97,38.5,4);
 map0.setControlVisibility({fullscreenControl: false, layerList: false});
-
+map0.setOptions('Map',
+    {'Map': baseMap.baseTheme},
+    ['Map','SATELLITE']
+  );
+  
 var map1 = ui.Map();
 map1.style().set({cursor:'crosshair'});
 map1.setCenter(-97,38.5,4);
 map1.setControlVisibility({fullscreenControl: false, layerList: false});
-
+map1.setOptions('Map',
+    {'Map': baseMap.baseTheme},
+    ['Map','SATELLITE']
+  );
+  
 ui.root.clear();
 
 var init_panels = ui.SplitPanel({firstPanel: controlPanel,
@@ -951,12 +959,20 @@ runButton.onClick(function() {
   map0 = ui.Map(); map0.clear();
   map0.style().set({cursor:'crosshair'});
   map0.setControlVisibility({fullscreenControl: false, layerList: false});
+  map0.setOptions('Map',
+    {'Map': baseMap.baseTheme, 'Dark':baseMap.darkTheme},
+    ['Map','SATELLITE','Dark']
+  );
   map0.unlisten();
   
   map1 = ui.Map(); map1.clear();
   map1.style().set({cursor:'crosshair'});
   map1.setControlVisibility({fullscreenControl: false, layerList: false});
-
+  map1.setOptions('Map',
+    {'Map': baseMap.baseTheme, 'Dark':baseMap.darkTheme},
+    ['Map','SATELLITE','Dark']
+  );
+  
   var lon; var lat; var zoom;
   
   mapPanel.add(map0);
@@ -1014,7 +1030,7 @@ runButton.onClick(function() {
     map0.addLayer(hmsDay.style({styleProperty:'styleProperty',width:0.5}),{},
       'HMS Smoke',true,0.6);
     map0.addLayer(hmsDay_outlines,{palette:['#333']},
-      'HMS Smoke Outlines',false,0.35);
+      'HMS Smoke Outlines',true,0.35);
     map0.addLayer(fireDay.style({color:'red',pointSize:1,width:0.7}),{},
       'Active Fires',true,0.65);
 
@@ -1063,7 +1079,11 @@ runButton.onClick(function() {
         smokeStats = getSmokeStats(inYear,inMonth,inDay);
         smokeText = getSmokeText(inYear,inMonth,inDay);
         map0.add(smokeStats); map0.add(smokeText);
-        
+        map0.setOptions('Map',
+          {'Map': baseMap.baseTheme},
+          ['Map','SATELLITE']
+        );
+  
         var map_panels = ui.SplitPanel({
           firstPanel: map0,
           secondPanel: map1,
@@ -1074,6 +1094,10 @@ runButton.onClick(function() {
         mapPanel.add(map_panels);
         map1.clear();
         map1.setControlVisibility({mapTypeControl: false, fullscreenControl: false, layerList: false});
+        map1.setOptions('Map',
+          {'Map': baseMap.baseTheme},
+          ['Map','SATELLITE']
+        );
         
         var goesRGBcol = ee.ImageCollection(goesDates.map(function(dateTime) {
             return getGOESrgb_mask(dateTime,goesRGB_col,goesFire_col);
@@ -1170,9 +1194,10 @@ runButton.onClick(function() {
             var layer = ui.Map.Layer(outline, {color: 'FFFFFF'}, 'Zoom Box Bounds');
             map1.layers().set(1, layer);
           };
-        
         });
       }
+      
+      setMapView(zoomPanel,map0);
     });
   }
   
